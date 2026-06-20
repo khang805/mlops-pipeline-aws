@@ -1,0 +1,39 @@
+# Prometheus Configuration
+# ─────────────────────────────────────────────────────────────────────
+# Scrapes metrics from the ML service running on AWS EC2.
+# Replace YOUR_EC2_PUBLIC_IP with your actual EC2 instance IP.
+# ─────────────────────────────────────────────────────────────────────
+
+global:
+  scrape_interval: 15s        # How often to scrape targets
+  evaluation_interval: 15s    # How often to evaluate alert rules
+
+# ── Alert Rules File ────────────────────────────────────────────────
+rule_files:
+  - "alert_rules.yml"
+
+# ── Alertmanager Configuration ──────────────────────────────────────
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - "alertmanager:9093"
+
+# ── Scrape Configuration ───────────────────────────────────────────
+scrape_configs:
+  # Scrape the ML inference service on EC2
+  - job_name: "mlops-ml-service"
+    metrics_path: "/metrics"
+    scrape_interval: 15s
+    static_configs:
+      - targets:
+          - "host.docker.internal:8000"    # ← Changed to scrape your local machine during demo
+        labels:
+          instance: "ec2-ml-service"
+          environment: "production"
+
+  # Scrape Prometheus itself (for self-monitoring)
+  - job_name: "prometheus"
+    static_configs:
+      - targets:
+          - "localhost:9090"

@@ -1,0 +1,15 @@
+# Docker-specific ignore file
+# Prevents large/unnecessary files from being copied into the image
+
+venv/
+.git/
+__pycache__/
+*.pyc
+*.pyo
+data/
+screenshots/
+.env
+*.md
+Mlops_project.pdf
+.gitignore
+.dockerignore

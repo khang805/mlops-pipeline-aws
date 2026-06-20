@@ -1,0 +1,24 @@
+# Virtual environment
+venv/
+
+# Ingested data (generated at runtime)
+data/
+
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+
+# Model artifacts (generated)
+model/*.pkl
+
+# Environment files with real secrets
+.env
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

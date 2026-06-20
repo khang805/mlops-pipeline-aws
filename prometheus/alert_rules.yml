@@ -1,0 +1,129 @@
+# Prometheus Alert Rules
+# ─────────────────────────────────────────────────────────────────────
+# All 7 required alert rules for the MLOps pipeline.
+# These are evaluated by Prometheus and routed to Slack via Alertmanager.
+# ─────────────────────────────────────────────────────────────────────
+
+groups:
+  - name: mlops_alerts
+    rules:
+
+      # ── Alert 1: DataLakeUnavailable ─────────────────────────────
+      - alert: DataLakeUnavailable
+        expr: increase(datalake_unavailable_total[1m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Data Lake Unavailable"
+          description: "Data source returned 503. Check API availability."
+
+      # ── Alert 2: FeatureAdded ────────────────────────────────────
+      - alert: FeatureAdded
+        expr: increase(feature_added_total[1m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "New Feature Detected"
+          description: "New feature detected in schema. Retraining may be required."
+
+      # ── Alert 3: FeatureRemoved ──────────────────────────────────
+      - alert: FeatureRemoved
+        expr: increase(feature_removed_total[1m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Feature Removed"
+          description: "Feature dropped from schema. Verify pipeline compatibility."
+
+      # ── Alert 4: DistributionDrift ───────────────────────────────
+      - alert: DistributionDrift
+        expr: distribution_drift_detected == 1
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Distribution Drift Detected"
+          description: "Data distribution drift detected. Model may be stale."
+
+      # ── Alert 5: FeatureDriftDetected ────────────────────────────
+      - alert: FeatureDriftDetected
+        expr: distribution_drift_detected > 0
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Feature-Level Drift"
+          description: "Feature-level drift flagged. Investigate upstream data."
+
+      # ── Alert 6: HighResponseLatency ─────────────────────────────
+      - alert: HighResponseLatency
+        expr: histogram_quantile(0.95, rate(response_delay_seconds_bucket[5m])) > 1.0
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Response Latency"
+          description: "P95 response latency exceeded 1 second."
+
+      # ── Alert 7: LowModelAccuracy ────────────────────────────────
+      - alert: LowModelAccuracy
+        expr: model_accuracy < 0.8
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Low Model Accuracy"
+          description: "Model accuracy dropped below threshold. Auto-retraining triggered."
+
+      # ── Alert 8: InstanceDown ────────────────────────────────────
+      - alert: InstanceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service Instance Down"
+          description: "The MLOps service instance has been unreachable for more than 1 minute."
+
+      # ── Alert 9: HighRetrainFrequency ────────────────────────────
+      - alert: HighRetrainFrequency
+        expr: increase(retrain_count_total[1h]) >= 3
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Model Retraining Frequency"
+          description: "The model has been retrained 3 or more times in the last hour. This indicates highly unstable data or continuous drift."
+
+      # ── Alert 10: HighDataVolumeSpike ────────────────────────────
+      - alert: HighDataVolumeSpike
+        expr: rate(records_processed_total[5m]) > 50
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Unusual Data Ingestion Volume Spike"
+          description: "Data ingestion rate is unusually high (over 50 records/sec). Check for data anomalies or a potential data surge."
+
+      # ── Alert 11: CriticalResponseLatency ────────────────────────
+      - alert: CriticalResponseLatency
+        expr: histogram_quantile(0.95, rate(response_delay_seconds_bucket[5m])) > 5.0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical API Latency"
+          description: "P95 response latency exceeded 5 seconds. The prediction API is severely degraded and may be failing."
+
+      # ── Alert 12: ZeroRecordsIngested ────────────────────────────
+      - alert: ZeroRecordsIngested
+        expr: rate(records_processed_total[5m]) == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No Records Ingested"
+          description: "The ingestion service has not processed any new records in the last 5 minutes. Check if upstream data source is empty."
